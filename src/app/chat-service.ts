@@ -10,7 +10,7 @@ export class ChatService {
   // Start the SignalR connection
   public startConnection(): void {
     this.hubConnection = new signalR.HubConnectionBuilder()
-      .withUrl('http://localhost:5137/chat') // replace with your backend URL
+      .withUrl('http://localhost:5137/chat') // backend hub URL
       .withAutomaticReconnect()
       .build();
 
@@ -24,6 +24,13 @@ export class ChatService {
   public addMessageListener(callback: (user: string, message: string) => void): void {
     this.hubConnection.on('ReceiveMessage', (user: string, message: string) => {
       callback(user, message);
+    });
+  }
+
+  // Listen for chat history when user connects
+  public addHistoryListener(callback: (messages: any[]) => void): void {
+    this.hubConnection.on('LoadChatHistory', (messages: any[]) => {
+      callback(messages);
     });
   }
 
